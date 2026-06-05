@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Developer Mode — Vedant Wankhede</title>
+<link rel="stylesheet" href="dev2.css">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" src="DevData2.jsx"></script>
+<script type="text/babel" src="DevArch2.jsx"></script>
+<script type="text/babel" src="DevPanels2.jsx"></script>
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+function DevApp2() {
+  const files = window.DEV_FILES_2;
+  const [active, setActive] = useState('architecture.canvas');
+  const [openNames, setOpenNames] = useState(['whoami.sh','use_case_01_agentforce.ts','architecture.canvas','README.md']);
+  const [switchKey, setSwitchKey] = useState(0);
+
+  const byName = n => files.find(f => f.name === n);
+  const open = openNames.map(byName).filter(Boolean);
+  const activeFile = byName(active);
+
+  const onOpen = n => {
+    if (!byName(n)) return;
+    if (n !== active) setSwitchKey(k => k + 1);
+    setActive(n);
+    setOpenNames(prev => prev.includes(n) ? prev : [...prev, n]);
+  };
+  const onClose = n => {
+    setOpenNames(prev => {
+      const next = prev.filter(x => x !== n);
+      if (active === n && next.length) setActive(next[next.length - 1]);
+      return next;
+    });
+  };
+  const onSelect = n => { if (n !== active) setSwitchKey(k => k + 1); setActive(n); };
+
+  useEffect(() => { if (window.lucide) window.lucide.createIcons(); });
+
+  return (
+    <div className="ide">
+      <TitleBar2 />
+      <MenuBar2 />
+      <div className="ide-body">
+        <Explorer2 files={files} active={active} onOpen={onOpen} />
+        <div className="ide-main">
+          <EditorTabs2 open={open} active={active} onSelect={onSelect} onClose={onClose} />
+          <div style={{ flex:1, display:'flex', flexDirection:'column', overflow:'hidden', position:'relative' }}>
+            <CodeView2 file={activeFile} switchKey={switchKey} />
+            <StatToast2 />
+          </div>
+          <Terminal2 />
+        </div>
+        <ReviewRail2 changes={window.DEV_CHANGES_2} active={active} onOpen={onOpen} />
+      </div>
+      <StatusBar2 file={activeFile} />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<DevApp2 />);
+</script>
+</body>
+</html>
